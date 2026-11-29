@@ -150,8 +150,14 @@ in
     "net.ipv4.ip_unprivileged_port_start" = 80;
   };
 
-  # Automatic daily upgrade from GitHub
-  lab.autoUpgrade.enable = true;
+  # Automatic daily upgrade from GitHub (04:00 local, 05:00 remote push to shrek)
+  lab.autoUpgrade = {
+    enable = true;
+    remoteTargets.shrek = {
+      targetHost = "root@${network.hosts.shrek.ip}";
+      dates = "05:00";
+    };
+  };
 
   # Monitoring hub + SMART disk monitoring
   lab.beszel = {

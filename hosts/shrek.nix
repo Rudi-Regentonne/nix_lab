@@ -166,8 +166,14 @@ in
     };
   };
 
-  # Automatic daily upgrade from GitHub
-  lab.autoUpgrade.enable = true;
+  # Built and pushed remotely from compute0 (05:00) so flake evaluation never
+  # OOMs this VPS.
+  lab.autoUpgrade.enable = false;
+  zramSwap.enable = true;
+
+  users.users.root.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPcIuXI0z7t3R/SSGOq8HNlzkS0/1YfwvpNhclWuJRd2 root@compute0"
+  ];
 
   # SSH hardening against connection spam and brute force
   services.openssh.settings = {
