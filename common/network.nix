@@ -12,9 +12,10 @@ rec {
     "juris.de"
     "www.juris.de"
     "katalog.bibliothek.kit.edu"
-    "db1.inf.dh-karlsruhe.de"
-    "db2.inf.dh-karlsruhe.de"
     "kleinanzeigen.de"
+    "securesmtp.t-online.de"
+    "secureimap.t-online.de"
+    "securepop.t-online.de"
   ];
 
   # Domains routed from LAN -> wg0 -> shrek WAN (VPS exit, not dhbw0).
