@@ -135,7 +135,9 @@ let
 
     case "''${reason:-}" in
       connect)
-        ip link set dev "$TUNDEV" up
+        mtu="''${INTERNAL_IP4_MTU:-1360}"
+        ip link set dev "$TUNDEV" mtu "$mtu" up
+        echo "dhbw-vpn: $TUNDEV mtu=$mtu"
         if [ -n "''${INTERNAL_IP4_ADDRESS:-}" ]; then
           plen="''${INTERNAL_IP4_NETMASKLEN:-32}"
           ip addr replace "$INTERNAL_IP4_ADDRESS/$plen" dev "$TUNDEV"

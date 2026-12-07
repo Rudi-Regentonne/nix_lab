@@ -102,10 +102,13 @@ in
     };
 
     # Direct WAN NAT for default home LAN internet traffic
+    # Use internalIPs instead of internalInterfaces so NixOS's nat module does not
+    # emit `nixos-nat-pre ... -j MARK --set-xmark 0x1/0xffffffff`, which clobbers
+    # our 0x51820 fwmark on NEW packets in nat PREROUTING.
     nat = {
       enable = true;
       externalInterface = network.hosts.router.wanInterface;
-      internalInterfaces = [ network.hosts.router.lanInterface ];
+      internalIPs = [ network.subnet ];
     };
 
     # Firewall Settings
@@ -166,9 +169,13 @@ in
       bind-interfaces = true;
       no-resolv = true;
       strict-order = true;
-      # Forward dh-karlsruhe.de to Shrek (dhbw-vpn split-DNS), everything else direct
+      # Forward dh-karlsruhe.de and dhbwVpnDomains to Shrek (so LAN gets the exact
+      # IPs pinned to dhbw0 in /run/dhbw-vpn/hosts), everything else direct.
       server = [
         "/dh-karlsruhe.de/${network.wireguard.shrek.address}"
+      ]
+      ++ (map (domain: "/${domain}/${network.wireguard.shrek.address}") network.dhbwVpnDomains)
+      ++ [
         "1.1.1.1"
         "8.8.8.8"
       ];
