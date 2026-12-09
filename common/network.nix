@@ -13,6 +13,7 @@ rec {
     "www.juris.de"
     "katalog.bibliothek.kit.edu"
     "kleinanzeigen.de"
+    "eventim.de"
     "www.kleinanzeigen.de"
     "securesmtp.t-online.de"
     "secureimap.t-online.de"
