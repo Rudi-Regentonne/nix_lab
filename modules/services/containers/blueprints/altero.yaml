@@ -27,6 +27,13 @@ entries:
         - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'email'"]]
         - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'profile'"]]
 
+  - model: authentik_core.group
+    state: present
+    identifiers:
+      name: altero
+    attrs:
+      name: altero
+
   - model: authentik_core.application
     state: present
     identifiers:
@@ -36,3 +43,14 @@ entries:
       provider: !Find [authentik_providers_oauth2.oauth2provider, [name, altero-provider]]
       meta_launch_url: https://altero.rudiregentonne.de/
       policy_engine_mode: any
+
+  - model: authentik_policies.policybinding
+    state: present
+    identifiers:
+      target: !Find [authentik_core.application, [slug, altero]]
+      group: !Find [authentik_core.group, [name, altero]]
+      order: 0
+    attrs:
+      enabled: true
+      negate: false
+      timeout: 30

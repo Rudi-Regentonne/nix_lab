@@ -47,6 +47,7 @@ in
         APP_PORT = toString cfg.port;
         PORT = toString cfg.port;
       };
+      environmentFiles = [ config.sops.templates."mealie.env".path ];
       extraOptions = [ "--network=host" ];
       volumes = [
         "${cfg.dataLocation}:/app/data"

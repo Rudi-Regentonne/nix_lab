@@ -19,6 +19,8 @@ let
   commonVolumes = [
     "/var/lib/authentik/media:/media"
     "${./blueprints/altero.yaml}:/blueprints/custom/altero.yaml:ro"
+    "${./blueprints/immich.yaml}:/blueprints/custom/immich.yaml:ro"
+    "${./blueprints/mealie.yaml}:/blueprints/custom/mealie.yaml:ro"
   ];
 in
 {
