@@ -23,6 +23,16 @@ let
       ];
     };
   };
+  zoteroSyncWhitelist = {
+    name = "local/zotero-sync-404";
+    description = "Allow Zotero clients checking missing attachment files on Altero without triggering http-probing";
+    whitelist = {
+      reason = "Zotero attachment sync 404s";
+      expression = [
+        ''evt.Parsed.status == "404" && evt.Parsed.request matches "^/(groups|users)/[0-9]+/items/[A-Za-z0-9]+/file"''
+      ];
+    };
+  };
 in
 {
   services.crowdsec = {
@@ -49,7 +59,10 @@ in
         }
       ];
 
-      parsers.s02Enrich = [ trustedNetworks ];
+      parsers.s02Enrich = [
+        trustedNetworks
+        zoteroSyncWhitelist
+      ];
     };
   };
 
@@ -72,6 +85,7 @@ in
   systemd.services = {
     crowdsec.restartTriggers = [
       (pkgs.writeText "crowdsec-trusted-networks.json" (builtins.toJSON trustedNetworks))
+      (pkgs.writeText "crowdsec-zotero-sync-whitelist.json" (builtins.toJSON zoteroSyncWhitelist))
     ];
     crowdsec.serviceConfig.DynamicUser = lib.mkForce false;
     crowdsec-setup.serviceConfig.DynamicUser = lib.mkForce false;
