@@ -52,7 +52,7 @@ in
       # 1. Home Assistant container
       virtualisation.oci-containers.containers.homeassistant = {
         # Literal tag lets Renovate track and update Home Assistant releases.
-        image = "ghcr.io/home-assistant/home-assistant:2026.11.2";
+        image = "ghcr.io/home-assistant/home-assistant:2026.12.2";
         autoStart = cfg.autoStart;
         environment = {
           TZ = config.time.timeZone;
