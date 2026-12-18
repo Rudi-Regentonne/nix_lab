@@ -9,6 +9,7 @@ with lib;
 
 let
   cfg = config.lab.homeassistant;
+  network = import ../../../common/network.nix;
 in
 {
   options.lab.homeassistant = {
@@ -79,9 +80,26 @@ in
         };
         preStart = ''
                     CFG="${cfg.dataLocation}/configuration.yaml"
+                    REST_CFG="${cfg.dataLocation}/rest_commands.yaml"
                     touch "${cfg.dataLocation}/automations.yaml" \
                           "${cfg.dataLocation}/scripts.yaml" \
                           "${cfg.dataLocation}/scenes.yaml"
+
+                    cat <<'EOF' > "$REST_CFG"
+          td1050_led_rgb:
+            url: "http://${network.hosts.gregor.ip}:8765/set/rgb"
+            method: POST
+            content_type: "application/json"
+            payload: '{"state":"{{ state | default("ON") }}","brightness":{{ brightness | default(200) }},"color":{"r":{{ r | default(0) }},"g":{{ g | default(140) }},"b":{{ b | default(255) }}}}'
+
+          td1050_backlight:
+            url: "http://${network.hosts.gregor.ip}:8765/set/backlight"
+            method: POST
+            content_type: "application/json"
+            payload: '{"state":"{{ state | default("ON") }}","brightness":{{ brightness | default(200) }}}'
+          EOF
+                    chmod 0644 "$REST_CFG"
+
                     if [ ! -f "$CFG" ]; then
                       cat <<'EOF' > "$CFG"
           # Loads default set of integrations. Do not remove.
@@ -94,8 +112,11 @@ in
           automation: !include automations.yaml
           script: !include scripts.yaml
           scene: !include scenes.yaml
+          rest_command: !include rest_commands.yaml
           EOF
                       chmod 0644 "$CFG"
+                    elif ! grep -q '^rest_command:' "$CFG"; then
+                      printf '\nrest_command: !include rest_commands.yaml\n' >> "$CFG"
                     fi
         '';
       };
