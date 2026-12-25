@@ -1,7 +1,7 @@
 { config, ... }:
 
 let
-  image = "ghcr.io/goauthentik/server:2026.8.5";
+  image = "ghcr.io/goauthentik/server:2026.11.1";
   commonEnvironment = {
     AUTHENTIK_REDIS__HOST = "127.0.0.1";
     AUTHENTIK_REDIS__PORT = "6379";
