@@ -35,7 +35,7 @@ in
   config = mkIf cfg.enable {
     virtualisation.oci-containers.containers.mealie = {
       # Literal tag lets Renovate track and update Mealie releases.
-      image = "ghcr.io/mealie-recipes/mealie:v3.30.0";
+      image = "ghcr.io/mealie-recipes/mealie:v3.33.0";
       autoStart = cfg.autoStart;
       environment = {
         ALLOW_SIGNUP = "false";
