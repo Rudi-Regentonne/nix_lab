@@ -24,6 +24,7 @@ in
     ../modules/services/containers/homeassistant.nix
     ../modules/services/containers/mealie.nix
     ../modules/services/containers/crustypump.nix
+    ../modules/services/containers/turmlauf.nix
   ];
 
   networking = {
@@ -134,6 +135,9 @@ in
 
   # CrustyPump heatpump logger and dashboard
   lab.crustypump.enable = true;
+
+  # Ulmer Münsterturmlauf registration watcher
+  lab.turmlauf.enable = true;
 
   # Container Runtime: Podman with Docker CLI compatibility (like Dominik)
   virtualisation = {

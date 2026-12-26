@@ -63,7 +63,7 @@ in
       virtualisation.oci-containers.containers = {
         immich-server = {
           # Literal tags let Renovate update both Immich images together.
-          image = "ghcr.io/immich-app/immich-server:v3.4.2";
+          image = "ghcr.io/immich-app/immich-server:v4.0.1";
           autoStart = cfg.autoStart;
           user = "1000:1000";
           environment = {
@@ -80,6 +80,7 @@ in
           extraOptions = hardenedOptions ++ gpuOptions ++ [ "--shm-size=512m" ];
           volumes = [
             "${cfg.mediaLocation}:/data"
+            "/var/cache/immich-server:/cache"
             "/etc/localtime:/etc/localtime:ro"
             "${config.sops.templates."immich-config.yaml".path}:/config/immich.yaml:ro"
           ];
@@ -88,9 +89,9 @@ in
         immich-machine-learning = {
           image =
             if nvidiaMachineLearningEnabled then
-              "ghcr.io/immich-app/immich-machine-learning:v3.4.2-cuda"
+              "ghcr.io/immich-app/immich-machine-learning:v4.0.1-cuda"
             else
-              "ghcr.io/immich-app/immich-machine-learning:v3.4.2";
+              "ghcr.io/immich-app/immich-machine-learning:v4.0.1";
           autoStart = cfg.autoStart;
           user = "1000:1000";
           environment = {
@@ -109,6 +110,7 @@ in
       systemd.tmpfiles.rules = [
         # The media path is deliberately not created here: it must be a mounted
         # ZFS dataset, never an accidental directory on the system disk.
+        "d /var/cache/immich-server 0750 1000 1000 - -"
         "d /var/cache/immich-machine-learning 0750 1000 1000 - -"
       ];
 

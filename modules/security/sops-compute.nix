@@ -24,6 +24,8 @@ in
       "altero-smtp-url".sopsFile = computeSecrets;
       "shrek-public-ip".sopsFile = computeSecrets;
       "crustypump-pin".sopsFile = computeSecrets;
+      "turmlauf-mail-to".sopsFile = computeSecrets;
+      "ghcr-read-packages-token".sopsFile = computeSecrets;
       "wireguard-ingress-private" = {
         sopsFile = computeSecrets;
         mode = "0400";
@@ -123,6 +125,20 @@ in
       group = "root";
       mode = "0400";
       restartUnits = [ "podman-crustypump.service" ];
+    };
+
+    templates."turmlauf.env" = {
+      content = ''
+        SMTP_HOST=${config.sops.placeholder."smtp-host"}
+        SMTP_PORT=${config.sops.placeholder."smtp-port"}
+        SMTP_USER=${config.sops.placeholder."smtp-username"}
+        SMTP_PASS=${config.sops.placeholder."smtp-password"}
+        MAIL_FROM=${config.sops.placeholder."smtp-from"}
+        MAIL_TO=${config.sops.placeholder."turmlauf-mail-to"}
+      '';
+      owner = "root";
+      group = "root";
+      mode = "0400";
     };
   };
 }

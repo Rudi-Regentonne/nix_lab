@@ -42,6 +42,30 @@
           })
         ];
       };
+      installerCommon =
+        { pkgs, ... }:
+        {
+          services.openssh.enable = true;
+          users.users.qajus = {
+            isNormalUser = true;
+            extraGroups = [ "wheel" ];
+            openssh.authorizedKeys.keys = [
+              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK9XpFuOrdxXr5X2xxLDfcrvw6dKPM1fdjfnpkxrP4iU qajus@Frank"
+            ];
+          };
+          security.sudo.wheelNeedsPassword = false;
+          services.getty.autologinUser = pkgs.lib.mkForce "qajus";
+          nix.settings = {
+            experimental-features = [
+              "nix-command"
+              "flakes"
+            ];
+            trusted-users = [
+              "root"
+              "qajus"
+            ];
+          };
+        };
     in
     {
       devShells.${system}.default = devenv.lib.mkShell {
@@ -53,29 +77,46 @@
         inherit system;
         modules = [
           "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
+          installerCommon
+        ];
+      };
+
+      nixosConfigurations.netboot = nixpkgs.lib.nixosSystem {
+        inherit system;
+        modules = [
+          "${nixpkgs}/nixos/modules/installer/netboot/netboot-minimal.nix"
+          installerCommon
           (
-            { pkgs, ... }:
             {
-              services.openssh.enable = true;
-              users.users.qajus = {
-                isNormalUser = true;
-                extraGroups = [ "wheel" ];
-                openssh.authorizedKeys.keys = [
-                  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK9XpFuOrdxXr5X2xxLDfcrvw6dKPM1fdjfnpkxrP4iU qajus@Frank"
-                ];
-              };
-              security.sudo.wheelNeedsPassword = false;
-              services.getty.autologinUser = pkgs.lib.mkForce "qajus";
-              nix.settings = {
-                experimental-features = [
-                  "nix-command"
-                  "flakes"
-                ];
-                trusted-users = [
-                  "root"
-                  "qajus"
-                ];
-              };
+              config,
+              lib,
+              pkgs,
+              ...
+            }:
+            {
+              # Avoid Intel GPU/C-state/TPM hangs during netboot install on 10th-gen mini PCs.
+              boot.kernelParams = [
+                "nomodeset"
+                "modprobe.blacklist=i915,xe"
+                "intel_idle.max_cstate=1"
+                "processor.max_cstate=1"
+                "tpm_tis.interrupts=0"
+              ];
+
+              # Workaround for nixpkgs callPackage injecting pkgs.symlinks into makeInitrdNG.
+              system.build.netbootRamdisk = lib.mkForce (
+                pkgs.makeInitrdNG {
+                  inherit (config.boot.initrd) compressor compressorArgs;
+                  prepend = [ "${config.system.build.initialRamdisk}/initrd" ];
+                  contents = [
+                    {
+                      source = config.system.build.squashfsStore;
+                      target = "/nix-store.squashfs";
+                    }
+                  ];
+                  symlinks = { };
+                }
+              );
             }
           )
         ];

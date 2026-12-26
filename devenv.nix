@@ -18,6 +18,8 @@
     jq
     wireguard-tools
     qrencode
+    pixiecore
+    dnsmasq
   ];
 
   git-hooks.hooks.nixfmt-check = {
@@ -61,6 +63,11 @@
     exec "$REPO_DIR/scripts/flash-bootstick.sh" "$@"
   '';
 
+  scripts.pxe-boot.exec = ''
+    REPO_DIR="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+    exec "$REPO_DIR/scripts/pxe-boot.sh" "$@"
+  '';
+
   scripts.wg-client.exec = ''
     REPO_DIR="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
     exec "$REPO_DIR/scripts/wg-client.sh" "$@"
@@ -85,6 +92,7 @@
     echo "  bootstrap-node <host> <ip> - Provision a fresh node via nixos-anywhere"
     echo "  deploy [colmena args...]   - Run colmena apply"
     echo "  flash-bootstick [device]   - Build and write headless ISO (e.g. /dev/sda)"
+    echo "  pxe-boot [--direct <if>]   - Start temporary PXE netboot server (pixiecore)"
     echo "  wg-client [client]         - Display WireGuard profile & QR code (or list all)"
     echo "  add-wg-client [name]       - Create & encrypt a new WireGuard client"
     echo "  fmt "
